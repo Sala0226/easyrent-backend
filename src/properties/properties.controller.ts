@@ -49,4 +49,23 @@ export class PropertiesController {
   ) {
     return this.propertiesService.remove(id, user.userId);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(':id/photos')
+  addPhoto(
+    @Param('id') id: string,
+    @CurrentUser() user: { userId: string },
+    @Body('url') url: string,
+  ) {
+    return this.propertiesService.addPhoto(id, user.userId, url);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete('photos/:photoId')
+  removePhoto(
+    @Param('photoId') photoId: string,
+    @CurrentUser() user: { userId: string },
+  ) {
+    return this.propertiesService.removePhoto(photoId, user.userId);
+  }
 }

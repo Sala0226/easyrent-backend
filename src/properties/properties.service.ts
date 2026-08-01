@@ -57,4 +57,26 @@ export class PropertiesService {
     }
     return this.prisma.property.delete({ where: { id } });
   }
+
+  async addPhoto(propertyId: string, ownerId: string, url: string) {
+  const property = await this.findOne(propertyId);
+  if (property.ownerId !== ownerId) {
+    throw new ForbiddenException("Vous n'êtes pas propriétaire de cette annonce");
+  }
+  return this.prisma.photo.create({
+    data: { url, propertyId },
+  });
+}
+
+async removePhoto(photoId: string, ownerId: string) {
+  const photo = await this.prisma.photo.findUnique({
+    where: { id: photoId },
+    include: { property: true },
+  });
+  if (!photo) throw new NotFoundException('Photo introuvable');
+  if (photo.property.ownerId !== ownerId) {
+    throw new ForbiddenException("Vous n'êtes pas propriétaire de cette annonce");
+  }
+  return this.prisma.photo.delete({ where: { id: photoId } });
+}
 }
