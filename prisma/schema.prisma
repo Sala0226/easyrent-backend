@@ -18,6 +18,10 @@ model User {
 
   properties Property[]
   favorites  Favorite[]
+
+  ownerConversations  Conversation[] @relation("OwnerConversations")
+  tenantConversations Conversation[] @relation("TenantConversations")
+  messages            Message[]
 }
 
 enum Role {
@@ -66,6 +70,8 @@ model Property {
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  conversations Conversation[]
 }
 
 model Photo {
@@ -99,4 +105,28 @@ enum PropertyStatus {
   VALIDEE
   SUSPENDUE
   REFUSEE
+}
+
+model Conversation {
+  id         String   @id @default(uuid())
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId String
+  owner      User     @relation("OwnerConversations", fields: [ownerId], references: [id])
+  ownerId    String
+  tenant     User     @relation("TenantConversations", fields: [tenantId], references: [id])
+  tenantId   String
+  messages   Message[]
+  createdAt  DateTime @default(now())
+
+  @@unique([propertyId, tenantId])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  sender         User         @relation(fields: [senderId], references: [id])
+  senderId       String
+  content        String
+  createdAt      DateTime     @default(now())
 }
